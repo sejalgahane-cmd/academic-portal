@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <canvas id="neuralCanvas" aria-hidden="true"></canvas>
+    <div id="cursorAura" aria-hidden="true"></div>
+
+    <div class="ambient-scene" aria-hidden="true">
+        <span class="scanline"></span>
+        <span class="energy-ring ring-one"></span>
+        <span class="energy-ring ring-two"></span>
+        <span class="data-beam beam-one"></span>
+        <span class="data-beam beam-two"></span>
+    </div>
+
+    <header class="site-header">
+        <div class="header-content">
+            <div class="brand-mark header-logo" aria-label="Academic Portal logo">AP</div>
+            <div class="brand-copy">
+                <h1>Academic Portal</h1>
+                <span>Student information system</span>
+            </div>
+            <div class="system-strip" aria-label="System status">
+                <span>Live records</span>
+                <span>Secure access</span>
+                <span>Admin dashboard</span>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle" aria-label="Toggle theme">Moon</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast"></div>
+
+    <section id="experience-stage" class="experience-stage" aria-label="Academic Portal experience">
+        <div class="stage-copy">
+            <span>Campus Management System</span>
+            <h2>Manage academics, attendance, and notices in one place.</h2>
+            <p>A practical portal for students and administrators to track grades, attendance, events, announcements, and study progress.</p>
+            <div class="stage-actions">
+                <button onclick="document.getElementById('login-container').scrollIntoView({ behavior: 'smooth' })">Login</button>
+                <button onclick="showRegister()">Create Account</button>
+            </div>
+        </div>
+        <div class="holo-device" aria-hidden="true">
+            <div class="device-bar"></div>
+            <div class="orbital-core">
+                <span></span>
+                <span></span>
+                <span></span>
+                <strong>AP</strong>
+            </div>
+            <div class="floating-stat stat-a"><span>Avg</span><strong>84%</strong></div>
+            <div class="floating-stat stat-b"><span>Focus</span><strong>25m</strong></div>
+            <div class="floating-stat stat-c"><span>Risk</span><strong>Low</strong></div>
+        </div>
+    </section>
+
+    <div id="login-container" class="glass-card">
+        <div class="login-showcase" aria-hidden="true">
+            <div class="showcase-card">
+                <span>Core Modules</span>
+                <strong>8</strong>
+                <p>Students, grades, attendance, events, notices, and reports</p>
+            </div>
+            <div class="showcase-card">
+                <span>Status</span>
+                <strong>Ready</strong>
+                <p>Fast access for students and administrators</p>
+            </div>
+        </div>
+        <div class="login-orbit" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="brand-mark logo" aria-label="Academic Portal logo">AP</div>
+        <h2>Academic Portal</h2>
+        <p class="local-note">Sign in to access your academic dashboard.</p>
+        <p id="login-error"></p>
+
+        <select id="role">
+            <option value="student">Student Login</option>
+            <option value="admin">Admin Login</option>
+        </select>
+
+        <form id="login-form">
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Enter ID" required>
+            </div>
+
+            <div class="input-group password-group">
+                <input type="password" id="password" placeholder="Password" required>
+                <span id="togglePass">Show</span>
+            </div>
+
+            <div id="strength"></div>
+
+            <div class="login-options">
+                <label>
+                    <input type="checkbox" id="rememberMe"> Remember Me
+                </label>
+            </div>
+
+            <button type="submit" class="primary-btn">Login</button>
+        </form>
+
+        <div id="loader">Logging in...</div>
+
+        <div class="telemetry-panel" aria-label="Portal telemetry">
+            <div>
+                <span>Access</span>
+                <strong>Secure</strong>
+            </div>
+            <div>
+                <span>Mode</span>
+                <strong>Backend</strong>
+            </div>
+            <div>
+                <span>Records</span>
+                <strong>Ready</strong>
+            </div>
+        </div>
+
+        <p style="text-align:center; margin-top:10px;">
+            New user?
+            <a href="#" onclick="showRegister()">Create account</a>
+        </p>
+    </div>
+
+    <div id="register-container" class="glass-card" style="display:none;">
+        <h2>Create Account</h2>
+        <p class="section-intro">Create a student account. Administrator accounts require an access code.</p>
+        <select id="regRole">
+            <option value="student">Student Registration</option>
+            <option value="admin">Register as Admin</option>
+        </select>
+        <input type="text" id="regUser" placeholder="Username">
+        <input type="password" id="regPass" placeholder="Password">
+        <input type="password" id="adminSecret" placeholder="Admin Access Code" style="display:none;">
+        <button onclick="registerUser()" class="primary-btn">Create Account</button>
+        <button onclick="backToLogin()" class="primary-btn">Back</button>
+    </div>
+
+    <div id="dashboard-container" class="glass-card" style="display:none;">
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark mini-mark">AP</div>
+                <div>
+                    <h2>Academic Portal</h2>
+                    <span>Student Dashboard</span>
+                </div>
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="showSection('overview', this)">Dashboard</button>
+                <button class="nav-btn" onclick="showSection('calendar', this)">Calendar</button>
+                <button class="nav-btn" onclick="showSection('announcements', this)">Announcements</button>
+                <button class="nav-btn" onclick="showSection('grades', this)">Grades</button>
+                <button class="nav-btn" onclick="showSection('attendance', this)">Attendance</button>
+                <button class="nav-btn" onclick="showSection('profile', this)">Profile</button>
+            </nav>
+            <button id="logout-btn" class="logout-btn">Logout</button>
+        </div>
+
+        <div class="main-content">
+            <div id="overview-section" class="section active">
+                <h2>Dashboard Overview</h2>
+                <p class="section-intro">A clear snapshot of grades, attendance, announcements, and upcoming academic work.</p>
+
+                <div class="hero-panel">
+                    <div>
+                        <p class="eyebrow">Student Snapshot</p>
+                        <h3 id="welcomeTitle">Keep moving forward</h3>
+                        <p id="overviewHeadline">Your portal is ready with grades, reminders, and daily focus areas.</p>
+                        <div class="hero-meta">
+                            <span id="heroStatus">Status: Ready to learn</span>
+                            <span id="heroUpdated">Updated just now</span>
+                        </div>
+                    </div>
+                    <div class="hero-pill-list">
+                        <span id="heroAttendance">Attendance: --</span>
+                        <span id="heroAverage">Average: --</span>
+                        <span id="heroNextEvent">Next event: None</span>
+                    </div>
+                    <div class="hero-hologram" aria-hidden="true">
+                        <div class="holo-ring"></div>
+                        <div class="holo-pulse"></div>
+                        <strong>AP</strong>
+                    </div>
+                </div>
+
+                <h3 id="clock"></h3>
+
+                <div class="mission-strip">
+                    <div>
+                        <span>Recommended Action</span>
+                        <strong id="missionText">Review your academic updates</strong>
+                    </div>
+                    <div>
+                        <span>Study Status</span>
+                        <strong id="vibeText">Focused</strong>
+                    </div>
+                    <div>
+                        <span>Next Milestone</span>
+                        <strong id="rewardText">100 points</strong>
+                    </div>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3 id="totalEvents">0</h3>
+                        <p>Total Events</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="todayEvents">0</h3>
+                        <p>Today Events</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="totalAnnouncements">0</h3>
+                        <p>Announcements</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="attendanceRateCard">0%</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                </div>
+
+                <section class="chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Progress Breakdown</h3>
+                            <p class="section-intro">A quick view of your academic balance across marks, attendance, and completion.</p>
+                        </div>
+                        <span id="chartCenterLabel" class="chart-badge">Overview</span>
+                    </div>
+                    <div class="chart-layout">
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart"></canvas>
+                        </div>
+                        <div id="chartLegend" class="chart-legend"></div>
+                    </div>
+                </section>
+
+                <section class="neural-ops-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Academic Insights</p>
+                            <h3>Performance Overview</h3>
+                            <p class="section-intro">Signals generated from your grades, attendance, calendar, and announcements.</p>
+                        </div>
+                        <button class="mini-btn" onclick="openCopilot()">Ask Assistant</button>
+                    </div>
+                    <div class="neural-grid">
+                        <div class="neural-card">
+                            <span>Readiness</span>
+                            <strong id="readinessScore">--</strong>
+                            <div class="signal-track"><i id="readinessBar"></i></div>
+                            <p id="readinessText">Awaiting learning data.</p>
+                        </div>
+                        <div class="neural-card">
+                            <span>Risk Level</span>
+                            <strong id="riskScore">--</strong>
+                            <div class="signal-track"><i id="riskBar"></i></div>
+                            <p id="riskText">No risk signals detected yet.</p>
+                        </div>
+                        <div class="neural-card">
+                            <span>Next Best Action</span>
+                            <strong id="nextActionTitle">Stand by</strong>
+                            <p id="nextActionText">Your adaptive recommendation will appear here.</p>
+                        </div>
+                    </div>
+                    <div id="predictive-feed" class="predictive-feed"></div>
+                </section>
+
+                <section class="quantum-lab-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Study Tools</p>
+                            <h3>Planning Tools</h3>
+                            <p class="section-intro">Set targets, estimate results, start focus sessions, and use voice shortcuts.</p>
+                        </div>
+                        <button class="mini-btn" onclick="openAnalyticsConsole()">Analytics Console</button>
+                    </div>
+
+                    <div class="lab-grid">
+                        <div class="lab-card">
+                            <span>Learning Goal</span>
+                            <strong id="goalStatus">No goal set</strong>
+                            <div class="lab-row">
+                                <input id="goal-input" type="number" min="1" max="100" placeholder="Target average %">
+                                <button class="mini-btn" onclick="saveLearningGoal()">Save</button>
+                            </div>
+                            <p id="goalInsight">Set a target to track your learning trajectory.</p>
+                        </div>
+
+                        <div class="lab-card">
+                            <span>Grade Simulator</span>
+                            <strong id="simulationResult">--</strong>
+                            <div class="lab-row">
+                                <input id="simulation-score" type="number" min="0" max="100" placeholder="Next score">
+                                <button class="mini-btn" onclick="runGradeSimulation()">Estimate</button>
+                            </div>
+                            <p id="simulationInsight">Preview how your next mark changes your average.</p>
+                        </div>
+
+                        <div class="lab-card">
+                            <span>Focus Timer</span>
+                            <strong id="focusTimer">25:00</strong>
+                            <div class="lab-actions">
+                                <button onclick="startFocusTimer()">Start</button>
+                                <button onclick="pauseFocusTimer()">Pause</button>
+                                <button onclick="resetFocusTimer()">Reset</button>
+                            </div>
+                            <p id="focusInsight">A 25-minute deep-work session is ready.</p>
+                        </div>
+
+                        <div class="lab-card">
+                            <span>Voice Shortcuts</span>
+                            <strong id="voiceStatus">Standby</strong>
+                            <div class="lab-actions">
+                                <button onclick="startVoiceCommand()">Listen</button>
+                                <button onclick="triggerSmartNotification()">Notify</button>
+                            </div>
+                            <p>Try: "open grades", "open calendar", "ask assistant", or "export data".</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="generation-hub-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Student Tools</p>
+                            <h3>Revision And Planning</h3>
+                            <p class="section-intro">Personalize your study plan, revise with quick activities, and track learning habits.</p>
+                        </div>
+                        <button class="mini-btn" onclick="completeDailyQuest('checkin')">Daily Check-In</button>
+                    </div>
+
+                    <div class="companion-grid">
+                        <div class="companion-card avatar-card">
+                            <span>Avatar Level</span>
+                            <div class="avatar-row">
+                                <select id="avatar-select" onchange="saveAvatarChoice()">
+                                    <option value="Student">Student</option>
+                                    <option value="Scholar">Scholar</option>
+                                    <option value="Exam Ready">Exam Ready</option>
+                                    <option value="Class Leader">Class Leader</option>
+                                </select>
+                                <strong id="xpLevel">Lv 1</strong>
+                            </div>
+                            <div class="signal-track"><i id="xpBar"></i></div>
+                            <p id="xpStatus">0 progress points earned.</p>
+                        </div>
+
+                        <div class="companion-card">
+                            <span>Mood Check-In</span>
+                            <div class="chip-row">
+                                <button onclick="setMood('focused')">Focused</button>
+                                <button onclick="setMood('tired')">Tired</button>
+                                <button onclick="setMood('stressed')">Stressed</button>
+                                <button onclick="setMood('confident')">Confident</button>
+                            </div>
+                            <p id="moodAdvice">Pick your mood for adaptive advice.</p>
+                        </div>
+
+                        <div class="companion-card">
+                            <span>Study Mode</span>
+                            <select id="study-mode-select" onchange="setStudyMode()">
+                                <option value="Deep Study">Deep Study</option>
+                                <option value="Revision Sprint">Revision Sprint</option>
+                                <option value="Exam Prep">Exam Prep</option>
+                                <option value="Chill Reading">Chill Reading</option>
+                            </select>
+                            <p id="studyModeAdvice">Choose a mode to tune timer and theme energy.</p>
+                        </div>
+
+                        <div class="companion-card">
+                            <span>Exam Countdown</span>
+                            <strong id="examCountdown">--</strong>
+                            <p id="examCountdownText">Upcoming exam or event countdown appears here.</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Daily Tasks</h3>
+                                <span>Progress points</span>
+                            </div>
+                            <div id="quest-board" class="quest-board"></div>
+                        </div>
+
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Achievements</h3>
+                                <span>Badges</span>
+                            </div>
+                            <div id="achievement-board" class="achievement-board"></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Flashcards</h3>
+                                <span>Tap to flip</span>
+                            </div>
+                            <div class="lab-row">
+                                <input id="flashcard-topic" type="text" placeholder="Topic, formula, or question">
+                                <button class="mini-btn" onclick="addFlashcard()">Add</button>
+                            </div>
+                            <div id="flashcard-deck" class="flashcard-deck"></div>
+                        </div>
+
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Memory Practice</h3>
+                                <span>Quick revision</span>
+                            </div>
+                            <div id="memory-game" class="memory-game"></div>
+                            <button class="secondary-btn" onclick="startMemoryGame()">New Memory Round</button>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Timed Quiz</h3>
+                                <span>Quick practice</span>
+                            </div>
+                            <div id="battle-arena" class="battle-arena"></div>
+                            <button class="secondary-btn" onclick="startStudyBattle()">Start Quiz</button>
+                        </div>
+
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Smart Timetable</h3>
+                                <span>Today plan</span>
+                            </div>
+                            <div id="smart-timetable" class="smart-timetable"></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Leaderboard And Streak</h3>
+                                <span>Motivation</span>
+                            </div>
+                            <div id="leaderboard" class="leaderboard"></div>
+                            <div id="streak-calendar" class="streak-calendar"></div>
+                        </div>
+
+                        <div class="content-panel">
+                            <div class="panel-heading">
+                                <h3>Preferences And Guardian Summary</h3>
+                                <span>Settings</span>
+                            </div>
+                            <div class="theme-builder">
+                                <button onclick="setPortalSkin('cyber')">Default</button>
+                                <button onclick="setPortalSkin('solar')">Solar</button>
+                                <button onclick="setPortalSkin('sakura')">Sakura</button>
+                                <button onclick="setPortalSkin('matrix')">Matrix</button>
+                            </div>
+                            <div id="motivation-feed" class="motivation-feed"></div>
+                            <div id="guardian-summary" class="guardian-summary"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dashboard-grid">
+                    <section class="content-panel">
+                        <div class="panel-heading">
+                            <h3>Performance Highlights</h3>
+                            <span>Current insights</span>
+                        </div>
+                        <div id="performance-highlights" class="insight-list"></div>
+                    </section>
+
+                    <section class="content-panel">
+                        <div class="panel-heading">
+                            <h3>Focus Planner</h3>
+                            <span>What to do next</span>
+                        </div>
+                        <div id="focus-planner" class="task-list"></div>
+                    </section>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="content-panel">
+                        <div class="panel-heading">
+                            <h3>Recent Announcements</h3>
+                            <span>Stay informed</span>
+                        </div>
+                        <div id="overview-announcements" class="compact-feed"></div>
+                    </section>
+
+                    <section class="content-panel">
+                        <div class="panel-heading">
+                            <h3>Upcoming Schedule</h3>
+                            <span>Next 3 items</span>
+                        </div>
+                        <div id="overview-events" class="compact-feed"></div>
+                    </section>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button onclick="showSection('calendar', document.querySelectorAll('.nav-btn')[1])" class="action-btn">View Calendar</button>
+                        <button onclick="showSection('announcements', document.querySelectorAll('.nav-btn')[2])" class="action-btn">Check Announcements</button>
+                        <button onclick="showSection('grades', document.querySelectorAll('.nav-btn')[3])" class="action-btn">View Grades</button>
+                        <button onclick="showSection('attendance', document.querySelectorAll('.nav-btn')[4])" class="action-btn">Track Attendance</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="calendar-section" class="section" style="display:none;">
+                <h2>Academic Calendar</h2>
+                <header>
+                    <button id="prev" class="nav-btn">&larr;</button>
+                    <h2 id="monthYear"></h2>
+                    <button id="next" class="nav-btn">&rarr;</button>
+                </header>
+                <div class="calendar-body">
+                    <div class="weekdays">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+                    <div id="days" class="days"></div>
+                </div>
+                <div id="notification-area">
+                    <p id="event-text">Click a date</p>
+                </div>
+
+                <div class="upcoming-events">
+                    <h3>Upcoming Events</h3>
+                    <div id="upcoming-list"></div>
+                </div>
+            </div>
+
+            <div id="announcements-section" class="section" style="display:none;">
+                <h2>Announcements</h2>
+                <div id="announcements-list"></div>
+            </div>
+
+            <div id="grades-section" class="section" style="display:none;">
+                <h2>My Grades</h2>
+                <p class="section-intro">Track your subjects, spot your strongest results, and keep an eye on your overall progress.</p>
+                <div id="grades-list"></div>
+            </div>
+
+            <div id="attendance-section" class="section" style="display:none;">
+                <h2>My Attendance</h2>
+                <p class="section-intro">See your presence trend, stay above your target, and know which classes need more consistency.</p>
+                <div id="attendance-list"></div>
+            </div>
+
+            <div id="profile-section" class="section" style="display:none;">
+                <h2>My Profile</h2>
+                <div class="profile-grid">
+                    <div class="content-panel">
+                        <p><strong>Username:</strong> <span id="profile-username"></span></p>
+                        <p><strong>Role:</strong> <span id="profile-role"></span></p>
+                        <p><strong>Account Created:</strong> <span id="profile-created"></span></p>
+                        <p><strong>Last Login:</strong> <span id="profile-last-login"></span></p>
+                        <button onclick="editProfile()" class="primary-btn">Edit Profile</button>
+                    </div>
+                    <div class="content-panel">
+                        <div class="panel-heading">
+                            <h3>Academic Snapshot</h3>
+                            <span>Auto-generated</span>
+                        </div>
+                        <div id="profile-summary"></div>
+                    </div>
+                </div>
+
+                <div class="profile-tips">
+                    <h3>Study Tips</h3>
+                    <ul>
+                        <li>Read actively, not passively</li>
+                        <li>Study in short, focused sessions</li>
+                        <li>Join study groups for better understanding</li>
+                        <li>Set clear goals for each study session</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="glass-card" style="display:none;">
+        <h2>Admin Panel</h2>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showAdminTab('overview', this)">Overview</button>
+            <button class="tab-btn" onclick="showAdminTab('calendar', this)">Calendar</button>
+            <button class="tab-btn" onclick="showAdminTab('announcements', this)">Announcements</button>
+            <button class="tab-btn" onclick="showAdminTab('grades', this)">Grades</button>
+            <button class="tab-btn" onclick="showAdminTab('profile', this)">Profile</button>
+        </div>
+
+        <div id="overview-tab" class="admin-tab active">
+            <div class="dashboard-grid">
+                <section class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Admin Overview</h3>
+                        <span>Portal summary</span>
+                    </div>
+                    <div class="student-grade-summary">
+                        <div class="stat-panel accent-blue">
+                            <span class="stat-label">Students</span>
+                            <strong id="adminTotalStudents">0</strong>
+                            <small>Registered learners</small>
+                        </div>
+                        <div class="stat-panel accent-green">
+                            <span class="stat-label">Admins</span>
+                            <strong id="adminTotalAdmins">0</strong>
+                            <small>Authorized managers</small>
+                        </div>
+                        <div class="stat-panel accent-gold">
+                            <span class="stat-label">Events</span>
+                            <strong id="adminTotalEvents">0</strong>
+                            <small>Calendar items published</small>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Today Focus</h3>
+                        <span>Admin actions</span>
+                    </div>
+                    <div id="admin-focus-list" class="task-list"></div>
+                </section>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Recent Announcements</h3>
+                        <span>Latest updates</span>
+                    </div>
+                    <div id="admin-overview-announcements" class="compact-feed"></div>
+                </section>
+
+                <section class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Upcoming Calendar</h3>
+                        <span>Next 5 items</span>
+                    </div>
+                    <div id="admin-overview-events" class="compact-feed"></div>
+                </section>
+            </div>
+        </div>
+
+        <div id="calendar-tab" class="admin-tab" style="display:none;">
+            <div class="content-panel">
+                <div class="panel-heading">
+                    <h3>Calendar Management</h3>
+                    <span>Events, festivals, programs</span>
+                </div>
+                <p class="section-intro">The calendar auto-loads major Indian festivals and school programs for 2026. You can still add your own events below.</p>
+            </div>
+            <input type="date" id="event-date">
+            <input type="text" id="event-title" placeholder="Event Name">
+            <button id="save-event-btn" class="primary-btn">Save Event</button>
+            <input type="text" id="search" placeholder="Search event">
+            <table id="admin-event-table"></table>
+        </div>
+
+        <div id="announcements-tab" class="admin-tab" style="display:none;">
+            <input type="text" id="announcement-title" placeholder="Announcement Title">
+            <textarea id="announcement-content" placeholder="Announcement Content"></textarea>
+            <button id="save-announcement-btn" class="primary-btn">Save Announcement</button>
+            <div id="admin-announcements-list"></div>
+        </div>
+
+        <div id="grades-tab" class="admin-tab" style="display:none;">
+            <div class="subjects-section">
+                <h3>Manage Subjects</h3>
+                <input type="text" id="subject-name" placeholder="Subject Name">
+                <button id="add-subject-btn" class="primary-btn">Add Subject</button>
+                <div id="subjects-list"></div>
+            </div>
+
+            <div class="student-grades-section">
+                <h3>Student Grades Overview</h3>
+                <p class="section-intro">Review class performance at a glance, then drill into each student's latest marks.</p>
+                <div id="student-grades-table"></div>
+            </div>
+
+            <div class="grades-section">
+                <h3>Assign Grades</h3>
+                <select id="student-select">
+                    <option value="">Select Student</option>
+                </select>
+                <select id="subject-select">
+                    <option value="">Select Subject</option>
+                </select>
+                <input type="number" id="grade" placeholder="Marks (0-100)" min="0" max="100">
+                <button id="save-grade-btn" class="primary-btn">Save Grade</button>
+            </div>
+
+            <div class="attendance-admin-section">
+                <h3>Update Attendance</h3>
+                <div class="admin-form-grid">
+                    <select id="attendance-student-select">
+                        <option value="">Select Student</option>
+                    </select>
+                    <select id="attendance-subject-select">
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div class="admin-form-grid">
+                    <input type="number" id="attendance-rate-input" placeholder="Attendance % (0-100)" min="0" max="100">
+                    <input type="number" id="attendance-classes-input" placeholder="Classes Held" min="0">
+                </div>
+                <button id="save-attendance-btn" class="primary-btn">Save Attendance</button>
+                <div id="attendance-admin-list"></div>
+            </div>
+        </div>
+
+        <div id="profile-tab" class="admin-tab" style="display:none;">
+            <div class="profile-grid">
+                <div class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Admin Profile</h3>
+                        <span>Account details</span>
+                    </div>
+                    <p><strong>Username:</strong> <span id="admin-profile-username"></span></p>
+                    <p><strong>Role:</strong> <span id="admin-profile-role"></span></p>
+                    <p><strong>Created:</strong> <span id="admin-profile-created"></span></p>
+                    <p><strong>Last Login:</strong> <span id="admin-profile-last-login"></span></p>
+                </div>
+
+                <div class="content-panel">
+                    <div class="panel-heading">
+                        <h3>Management Snapshot</h3>
+                        <span>Auto-generated</span>
+                    </div>
+                    <div id="admin-profile-summary"></div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="showDashboard()" class="primary-btn">Back to Login</button>
+    </div>
+
+    <button id="fab">+</button>
+
+    <div id="command-palette" class="command-palette" aria-hidden="true">
+        <div class="command-shell">
+            <div class="command-head">
+                <span>Command Menu</span>
+                <button class="icon-btn" onclick="closeCommandPalette()">x</button>
+            </div>
+            <input id="command-search" type="text" placeholder="Type a command, section, or action">
+            <div id="command-results" class="command-results"></div>
+        </div>
+    </div>
+
+    <aside id="copilot-panel" class="copilot-panel" aria-hidden="true">
+        <div class="copilot-head">
+            <div>
+                <span>Study Assistant</span>
+                <h3>Academic Guidance</h3>
+            </div>
+            <button class="icon-btn" onclick="closeCopilot()">x</button>
+        </div>
+        <div id="copilot-log" class="copilot-log"></div>
+        <div class="copilot-prompts">
+            <button onclick="askCopilot('What should I study next?')">Study next</button>
+            <button onclick="askCopilot('How is my attendance?')">Attendance</button>
+            <button onclick="askCopilot('Summarize my progress')">Progress</button>
+        </div>
+        <div class="copilot-input-row">
+            <input id="copilot-input" type="text" placeholder="Ask about grades, attendance, schedule">
+            <button class="mini-btn" onclick="askCopilot()">Send</button>
+        </div>
+    </aside>
+
+    <div id="analytics-console" class="analytics-console" aria-hidden="true">
+        <div class="analytics-shell">
+            <div class="command-head">
+                <span>Analytics</span>
+                <button class="icon-btn" onclick="closeAnalyticsConsole()">x</button>
+            </div>
+            <div id="analytics-content" class="analytics-content"></div>
+        </div>
+    </div>
+
+    <div class="future-dock" aria-label="Quick actions">
+        <button onclick="openCommandPalette()">Commands</button>
+        <button onclick="openCopilot()">Assistant</button>
+        <button onclick="openAnalyticsConsole()">Analytics</button>
+        <button onclick="exportPortalData()">Export</button>
+        <label>
+            Import
+            <input id="import-data-input" type="file" accept="application/json" onchange="importPortalData(event)">
+        </label>
+        <button onclick="resetPortalData()">Reset</button>
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Academic Portal. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
